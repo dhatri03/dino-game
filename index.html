@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Chrome Offline Dinosaur Game - A pixel-perfect recreation of the famous Chrome Dino game built with HTML, CSS, and Vanilla JavaScript." />
+  <title>Dino Game – Chrome Offline Recreation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== LOADING SCREEN ===================== -->
+  <div id="loading-screen" role="status" aria-label="Loading game">
+    <div class="loading-content">
+      <div class="loading-dino"></div>
+      <p class="loading-text">Loading<span class="loading-dots">...</span></p>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN WRAPPER ===================== -->
+  <div id="game-wrapper">
+
+    <!-- ---- TOP HUD ---- -->
+    <div id="hud">
+      <!-- Left menu buttons -->
+      <div id="menu-left" role="toolbar" aria-label="Game controls">
+        <button id="btn-pause"      title="Pause (P / ESC)" aria-label="Pause">⏸</button>
+        <button id="btn-restart"    title="Restart (R)"     aria-label="Restart">↺</button>
+        <button id="btn-mute"       title="Mute (M)"        aria-label="Mute">🔊</button>
+        <button id="btn-fullscreen" title="Fullscreen"      aria-label="Fullscreen">⛶</button>
+      </div>
+
+      <!-- Score display -->
+      <div id="score-display" aria-live="polite" aria-label="Score">
+        <span id="hi-label">HI</span>
+        <span id="high-score-value">00000</span>
+        <span id="current-score-value">00000</span>
+      </div>
+    </div>
+
+    <!-- ---- STATS PANEL ---- -->
+    <div id="stats-panel" aria-label="Game statistics">
+      <div class="stat-row"><span>FPS</span><span id="stat-fps">60</span></div>
+      <div class="stat-row"><span>Speed</span><span id="stat-speed">5.0</span></div>
+      <div class="stat-row"><span>Difficulty</span><span id="stat-diff">Easy</span></div>
+      <div class="stat-row"><span>Jumps</span><span id="stat-jumps">0</span></div>
+      <div class="stat-row"><span>Games</span><span id="stat-games">0</span></div>
+      <div class="stat-row"><span>Best</span><span id="stat-best">0</span></div>
+    </div>
+
+    <!-- ---- ACHIEVEMENTS PANEL ---- -->
+    <div id="achievements-panel" aria-label="Achievements">
+      <h3>Achievements</h3>
+      <div id="achievements-list"></div>
+    </div>
+
+    <!-- ---- GAME CONTAINER ---- -->
+    <div id="game-container" tabindex="0" aria-label="Game area" role="main">
+
+      <!-- Night overlay -->
+      <div id="night-overlay"></div>
+
+      <!-- Stars layer -->
+      <div id="stars-layer" aria-hidden="true"></div>
+
+      <!-- Moon -->
+      <div id="moon" aria-hidden="true"></div>
+
+      <!-- Clouds layer -->
+      <div id="clouds-layer" aria-hidden="true"></div>
+
+      <!-- Ground -->
+      <div id="ground-layer" aria-hidden="true">
+        <div id="ground-strip-1" class="ground-strip"></div>
+        <div id="ground-strip-2" class="ground-strip"></div>
+      </div>
+
+      <!-- Obstacles layer -->
+      <div id="obstacles-layer" aria-hidden="true"></div>
+
+      <!-- Dinosaur -->
+      <div id="dino" aria-label="Dinosaur player character">
+        <div id="dino-sprite"></div>
+        <!-- Dust particles -->
+        <div id="dust-container" aria-hidden="true"></div>
+      </div>
+
+      <!-- Birds layer -->
+      <div id="birds-layer" aria-hidden="true"></div>
+
+      <!-- Particle explosion layer -->
+      <div id="particles-layer" aria-hidden="true"></div>
+
+      <!-- ---- OVERLAYS ---- -->
+      <!-- Start screen -->
+      <div id="start-screen" class="screen-overlay" role="dialog" aria-labelledby="start-title">
+        <p id="start-title" class="overlay-title">No Internet</p>
+        <p class="overlay-sub">Press <kbd>SPACE</kbd> to Start</p>
+        <p class="overlay-score-hint">HIGH SCORE: <span id="start-hi">00000</span></p>
+        <p class="mobile-hint">Tap screen to start on mobile</p>
+      </div>
+
+      <!-- Countdown overlay -->
+      <div id="countdown-screen" class="screen-overlay hidden" aria-live="assertive">
+        <p id="countdown-number" class="countdown-num">3</p>
+      </div>
+
+      <!-- Pause screen -->
+      <div id="pause-screen" class="screen-overlay hidden" role="dialog" aria-label="Game paused">
+        <p class="overlay-title">PAUSED</p>
+        <p class="overlay-sub">Press <kbd>P</kbd> to Resume</p>
+      </div>
+
+      <!-- Game over screen -->
+      <div id="gameover-screen" class="screen-overlay hidden" role="dialog" aria-label="Game over">
+        <p class="overlay-title game-over-text">GAME OVER</p>
+        <button id="restart-btn" aria-label="Restart game" title="Restart (Space / R)">
+          <span class="restart-icon">↺</span>
+        </button>
+        <p class="gameover-score">Score: <span id="gameover-score-val">0</span></p>
+        <p class="gameover-best">Best:  <span id="gameover-best-val">0</span></p>
+      </div>
+
+      <!-- Score flash -->
+      <div id="score-flash" aria-hidden="true"></div>
+
+      <!-- Achievement toast -->
+      <div id="achievement-toast" aria-live="polite" aria-atomic="true"></div>
+
+    </div><!-- end #game-container -->
+
+    <!-- ---- COMBO DISPLAY ---- -->
+    <div id="combo-display" aria-live="polite"></div>
+
+  </div><!-- end #game-wrapper -->
+
+  <script src="script.js"></script>
+</body>
+</html>

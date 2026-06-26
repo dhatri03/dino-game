@@ -1,0 +1,1105 @@
+/* ================================================================
+   CHROME DINO GAME — style.css
+   Pixel-perfect recreation with modern CSS
+   ================================================================ */
+
+/* ---- Google Font ---- */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+/* ================================================================
+   CSS CUSTOM PROPERTIES (Design Tokens)
+   ================================================================ */
+:root {
+  /* Day palette */
+  --background:       #ffffff;
+  --ground:           #535353;
+  --text:             #535353;
+  --obstacle:         #535353;
+  --dino-color:       #535353;
+  --cloud-color:      #cccccc;
+  --star-color:       #535353;
+  --moon-color:       #535353;
+  --shadow:           rgba(0, 0, 0, 0.15);
+
+  /* Night palette */
+  --bg-night:         #1a1a2e;
+  --text-night:       #ffffff;
+
+  /* Layout */
+  --game-width:       900px;
+  --game-height:      250px;
+  --ground-height:    24px;
+  --ground-y:         20px; /* px from bottom */
+
+  /* Typography */
+  --font-pixel:       'Press Start 2P', monospace;
+
+  /* Transitions */
+  --speed:            0.3s;
+
+  /* Z-layers */
+  --z-night:          1;
+  --z-stars:          2;
+  --z-moon:           3;
+  --z-cloud:          4;
+  --z-ground:         5;
+  --z-obstacle:       6;
+  --z-dino:           7;
+  --z-bird:           8;
+  --z-particle:       9;
+  --z-overlay:        10;
+  --z-hud:            20;
+  --z-toast:          30;
+  --z-loading:        100;
+}
+
+/* Night mode overrides (class toggled on #game-container) */
+.night-mode {
+  --background:   var(--bg-night);
+  --ground:       #555577;
+  --text:         #e0e0ff;
+  --obstacle:     #aaaacc;
+  --dino-color:   #e0e0ff;
+  --cloud-color:  #333355;
+}
+
+/* ================================================================
+   RESET & BASE
+   ================================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: var(--font-pixel);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ================================================================
+   LOADING SCREEN
+   ================================================================ */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-loading);
+  transition: opacity 0.5s ease;
+}
+
+#loading-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* CSS Pixel-art Dino on loader */
+.loading-dino {
+  width: 44px;
+  height: 47px;
+  background: #535353;
+  clip-path: polygon(
+    /* head */
+    20px 0, 44px 0, 44px 24px,
+    36px 24px, 36px 14px, 20px 14px,
+    /* body */
+    20px 24px, 0 24px, 0 40px,
+    8px 40px, 8px 47px,
+    16px 47px, 16px 40px,
+    28px 40px, 28px 47px,
+    36px 47px, 36px 24px,
+    20px 24px
+  );
+  animation: dino-bob 0.4s steps(1) infinite;
+}
+
+@keyframes dino-bob {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-4px); }
+}
+
+.loading-text {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #535353;
+  letter-spacing: 2px;
+}
+
+.loading-dots {
+  display: inline-block;
+  animation: dots 1.2s steps(3, end) infinite;
+  width: 18px;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+@keyframes dots {
+  0%   { width: 0; }
+  33%  { width: 6px; }
+  66%  { width: 12px; }
+  100% { width: 18px; }
+}
+
+.loading-bar-wrap {
+  width: 180px;
+  height: 10px;
+  border: 2px solid #535353;
+  padding: 2px;
+}
+
+.loading-bar {
+  height: 100%;
+  width: 0%;
+  background: #535353;
+  transition: width 0.1s linear;
+}
+
+/* ================================================================
+   GAME WRAPPER
+   ================================================================ */
+#game-wrapper {
+  position: relative;
+  width: var(--game-width);
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+
+/* ================================================================
+   HUD — Score + Menu
+   ================================================================ */
+#hud {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  z-index: var(--z-hud);
+}
+
+/* Menu buttons */
+#menu-left {
+  display: flex;
+  gap: 6px;
+}
+
+#menu-left button {
+  background: none;
+  border: 2px solid #535353;
+  color: #535353;
+  font-size: 14px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  transition: background var(--speed), color var(--speed);
+  font-family: inherit;
+}
+
+#menu-left button:hover {
+  background: #535353;
+  color: #fff;
+}
+
+#menu-left button:focus-visible {
+  outline: 2px solid #0078d7;
+  outline-offset: 2px;
+}
+
+/* Score */
+#score-display {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: #535353;
+  letter-spacing: 4px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+#hi-label {
+  color: #aaaaaa;
+  font-size: 12px;
+}
+
+#high-score-value {
+  color: #aaaaaa;
+}
+
+#current-score-value {
+  color: #535353;
+  min-width: 60px;
+  text-align: right;
+}
+
+#current-score-value.flash {
+  animation: score-flash 0.4s ease;
+}
+
+@keyframes score-flash {
+  0%   { color: #535353; }
+  25%  { color: #888888; }
+  75%  { color: #888888; }
+  100% { color: #535353; }
+}
+
+/* ================================================================
+   STATS PANEL
+   ================================================================ */
+#stats-panel {
+  position: absolute;
+  top: 50px;
+  left: 8px;
+  background: rgba(255,255,255,0.9);
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #888;
+  line-height: 1.8;
+  display: none; /* shown via JS toggle */
+  z-index: var(--z-hud);
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ================================================================
+   ACHIEVEMENTS PANEL
+   ================================================================ */
+#achievements-panel {
+  position: absolute;
+  top: 50px;
+  right: 8px;
+  background: rgba(255,255,255,0.95);
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #555;
+  display: none;
+  z-index: var(--z-hud);
+  max-width: 180px;
+}
+
+#achievements-panel h3 {
+  font-size: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 4px;
+}
+
+.achievement-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  opacity: 0.4;
+  transition: opacity 0.4s;
+}
+
+.achievement-item.unlocked {
+  opacity: 1;
+}
+
+.achievement-icon {
+  font-size: 10px;
+}
+
+/* ================================================================
+   GAME CONTAINER
+   ================================================================ */
+#game-container {
+  position: relative;
+  width: var(--game-width);
+  max-width: 100%;
+  height: var(--game-height);
+  background: var(--background);
+  overflow: hidden;
+  border-bottom: 3px solid var(--ground);
+  outline: none;
+  cursor: pointer;
+  transition: background 1.5s ease;
+  /* Crisp pixel rendering */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Screen-shake animation */
+#game-container.shake {
+  animation: screen-shake 0.35s ease;
+}
+
+@keyframes screen-shake {
+  0%   { transform: translate(0,   0); }
+  15%  { transform: translate(-5px, 3px); }
+  30%  { transform: translate(5px, -3px); }
+  45%  { transform: translate(-4px, 2px); }
+  60%  { transform: translate(4px,  -2px); }
+  75%  { transform: translate(-2px, 1px); }
+  90%  { transform: translate(2px, -1px); }
+  100% { transform: translate(0,   0); }
+}
+
+/* ================================================================
+   NIGHT OVERLAY
+   ================================================================ */
+#night-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-night);
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  z-index: var(--z-night);
+  pointer-events: none;
+}
+
+/* ================================================================
+   STARS
+   ================================================================ */
+#stars-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-stars);
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  background: #ffffff;
+  border-radius: 50%;
+  animation: twinkle var(--twinkle-dur, 1.5s) ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.2; transform: scale(0.8); }
+  to   { opacity: 1;   transform: scale(1.2); }
+}
+
+/* ================================================================
+   MOON
+   ================================================================ */
+#moon {
+  position: absolute;
+  top: 20px;
+  right: -80px;
+  width: 40px;
+  height: 40px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: inset -8px -4px 0 #1a1a2e;
+  z-index: var(--z-moon);
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  pointer-events: none;
+}
+
+/* ================================================================
+   CLOUDS
+   ================================================================ */
+#clouds-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-cloud);
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  background: var(--cloud-color, #d0d0d0);
+  border-radius: 6px;
+  /* Pixelated cloud shape using box shadows */
+  transition: background 1.5s ease;
+  opacity: 0.7;
+}
+
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  width: 60%;
+  height: 200%;
+  top: -50%;
+  left: 15%;
+}
+
+.cloud::after {
+  width: 40%;
+  height: 160%;
+  top: -30%;
+  left: 45%;
+}
+
+/* ================================================================
+   GROUND
+   ================================================================ */
+#ground-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--ground-height);
+  z-index: var(--z-ground);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ground-strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  /* Pixel ground texture via repeating background */
+  background-image:
+    linear-gradient(transparent 0px, transparent 3px, var(--ground) 3px, var(--ground) 4px, transparent 4px),
+    repeating-linear-gradient(
+      90deg,
+      var(--ground) 0px,
+      var(--ground) 2px,
+      transparent 2px,
+      transparent 8px,
+      var(--ground) 8px,
+      var(--ground) 9px,
+      transparent 9px,
+      transparent 18px,
+      var(--ground) 18px,
+      var(--ground) 20px,
+      transparent 20px,
+      transparent 28px
+    );
+  background-size: 200px 100%;
+  transition: background-image 1.5s ease;
+}
+
+/* Two strips for seamless loop */
+#ground-strip-1 { left: 0;    width: 1800px; }
+#ground-strip-2 { left: 1800px; width: 1800px; }
+
+/* ================================================================
+   DINOSAUR — SVG sprite system
+   The actual Chrome T-Rex is drawn as inline SVG injected by JS.
+   We only need positioning + color here.
+   ================================================================ */
+#dino {
+  position: absolute;
+  left: 60px;
+  bottom: calc(var(--ground-height) + 2px);
+  width: 44px;
+  height: 47px;
+  z-index: var(--z-dino);
+  /* Color used by SVG fill="currentColor" */
+  color: var(--dino-color, #535353);
+  transition: color 1.5s ease;
+  line-height: 0; /* collapse whitespace inside inline svg */
+}
+
+/* When ducking, the duck SVG is 58×30 */
+#dino.ducking {
+  width: 58px;
+  height: 30px;
+}
+
+#dino-sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* SVG inside dino inherits color */
+#dino svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Crisp pixel rendering */
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
+  overflow: visible;
+}
+
+/* ================================================================
+   DUST PARTICLES
+   ================================================================ */
+#dust-container {
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  pointer-events: none;
+}
+
+.dust-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--ground);
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: dust-anim 0.6s ease-out forwards;
+}
+
+@keyframes dust-anim {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  100% { transform: translate(var(--dx, -10px), var(--dy, -8px)) scale(0); opacity: 0; }
+}
+
+/* ================================================================
+   OBSTACLES
+   ================================================================ */
+#obstacles-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-obstacle);
+  pointer-events: none;
+}
+
+/* Base: all cactus obstacles sit on the ground */
+.obstacle {
+  position: absolute;
+  bottom: calc(var(--ground-height) + 2px);
+  /* No background here — each cactus draws itself via ::before / ::after */
+  background: transparent;
+}
+
+/* ================================================================
+   SMALL CACTUS
+   Trunk: ::before (centered vertical bar)
+   Arms:  ::after  (left arm) + box-shadow (right arm)
+   ================================================================ */
+.cactus-small {
+  width: 34px;
+  height: 34px;
+  /* Keep position:absolute from .obstacle — do NOT override with relative */
+}
+
+/* Trunk */
+.cactus-small::before {
+  content: '';
+  position: absolute;
+  background: var(--obstacle, #535353);
+  transition: background 1.5s ease;
+  width: 10px;
+  height: 34px;
+  left: 12px;   /* (34 - 10) / 2 = 12 — centered in 34px wide box */
+  top: 0;
+  border-radius: 3px 3px 0 0;
+}
+
+/* Left arm + right arm (via box-shadow) */
+.cactus-small::after {
+  content: '';
+  position: absolute;
+  background: var(--obstacle, #535353);
+  transition: background 1.5s ease;
+  width: 8px;
+  height: 14px;
+  top: 8px;
+  left: 3px;
+  border-radius: 4px 0 0 4px;
+  /* Right arm offset: trunk right edge = 12+10=22, arm starts at 22, size 8px */
+  box-shadow: 19px 4px 0 0 var(--obstacle, #535353);
+}
+
+/* ================================================================
+   LARGE CACTUS
+   ================================================================ */
+.cactus-large {
+  width: 50px;
+  height: 50px;
+  /* Keep position:absolute from .obstacle */
+}
+
+/* Trunk */
+.cactus-large::before {
+  content: '';
+  position: absolute;
+  background: var(--obstacle, #535353);
+  transition: background 1.5s ease;
+  width: 14px;
+  height: 50px;
+  left: 18px;   /* (50 - 14) / 2 = 18 — centered */
+  top: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+/* Left + right arms */
+.cactus-large::after {
+  content: '';
+  position: absolute;
+  background: var(--obstacle, #535353);
+  transition: background 1.5s ease;
+  width: 12px;
+  height: 20px;
+  top: 12px;
+  left: 4px;
+  border-radius: 6px 0 0 6px;
+  /* Right arm: trunk right edge = 18+14=32, arm at 32, size 12px */
+  box-shadow: 26px 4px 0 0 var(--obstacle, #535353);
+}
+
+/* ================================================================
+   CACTUS GROUP (multiple cacti side-by-side)
+   ================================================================ */
+.cactus-group {
+  /* Stays position:absolute from JS inline style — don't re-declare bottom here */
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* ================================================================
+   BIRDS (Pterodactyls)
+   ================================================================ */
+#birds-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-bird);
+  pointer-events: none;
+}
+
+.bird {
+  position: absolute;
+  width: 42px;
+  height: 36px;
+}
+
+/* Bird body */
+.bird-body {
+  position: absolute;
+  width: 26px; height: 16px;
+  top: 10px; left: 8px;
+  background: var(--obstacle, #535353);
+  border-radius: 4px 8px 4px 4px;
+  transition: background 1.5s ease;
+}
+
+/* Beak */
+.bird-body::before {
+  content: '';
+  position: absolute;
+  width: 10px; height: 4px;
+  background: var(--obstacle, #535353);
+  top: 4px; right: -10px;
+  transition: background 1.5s ease;
+}
+
+/* Eye */
+.bird-body::after {
+  content: '';
+  position: absolute;
+  width: 3px; height: 3px;
+  background: var(--background);
+  border-radius: 50%;
+  top: 3px; right: 6px;
+  transition: background 1.5s ease;
+}
+
+/* Wings */
+.bird-wings {
+  position: absolute;
+  width: 42px; height: 20px;
+  top: 0; left: 0;
+  transition: background 1.5s ease;
+}
+
+.bird-wing-up .bird-wings::before,
+.bird-wing-up .bird-wings::after {
+  content: '';
+  position: absolute;
+  background: var(--obstacle, #535353);
+  transition: background 1.5s ease;
+}
+
+/* Upper wing */
+.bird-wings::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 10px;
+  background: var(--obstacle, #535353);
+  border-radius: 8px 8px 0 0;
+  top: 0; left: 4px;
+  transform-origin: bottom center;
+  animation: wing-flap 0.25s steps(2) infinite alternate;
+  transition: background 1.5s ease;
+}
+
+/* Lower wing */
+.bird-wings::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 8px;
+  background: var(--obstacle, #535353);
+  border-radius: 0 0 8px 8px;
+  bottom: 0; right: 4px;
+  transform-origin: top center;
+  animation: wing-flap-down 0.25s steps(2) infinite alternate;
+  transition: background 1.5s ease;
+}
+
+@keyframes wing-flap {
+  from { transform: rotateX(0deg) scaleY(1); }
+  to   { transform: rotateX(30deg) scaleY(0.5); }
+}
+
+@keyframes wing-flap-down {
+  from { transform: rotateX(0deg) scaleY(0.5); }
+  to   { transform: rotateX(-30deg) scaleY(1); }
+}
+
+/* ================================================================
+   SCREEN OVERLAYS
+   ================================================================ */
+.screen-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: var(--z-overlay);
+  background: transparent;
+  pointer-events: auto;
+}
+
+.screen-overlay.hidden {
+  display: none;
+}
+
+.overlay-title {
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  color: var(--text, #535353);
+  letter-spacing: 3px;
+  text-align: center;
+  transition: color 1.5s ease;
+}
+
+.overlay-sub {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--text, #535353);
+  letter-spacing: 2px;
+  text-align: center;
+  transition: color 1.5s ease;
+}
+
+.overlay-score-hint {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #aaaaaa;
+}
+
+.mobile-hint {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #bbbbbb;
+  margin-top: -6px;
+}
+
+kbd {
+  font-family: var(--font-pixel);
+  background: #eeeeee;
+  border: 1px solid #aaaaaa;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+/* ================================================================
+   COUNTDOWN
+   ================================================================ */
+.countdown-num {
+  font-family: var(--font-pixel);
+  font-size: 60px;
+  color: var(--text, #535353);
+  animation: countdown-pop 0.8s ease;
+  transition: color 1.5s ease;
+}
+
+@keyframes countdown-pop {
+  0%   { transform: scale(1.5); opacity: 0.3; }
+  50%  { transform: scale(1.0); opacity: 1; }
+  80%  { transform: scale(1.0); opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0; }
+}
+
+/* ================================================================
+   GAME OVER
+   ================================================================ */
+.game-over-text {
+  font-size: 16px;
+  letter-spacing: 6px;
+  animation: gameover-appear 0.3s ease;
+}
+
+@keyframes gameover-appear {
+  from { transform: scale(1.4); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+#restart-btn {
+  background: none;
+  border: 2px solid var(--text, #535353);
+  color: var(--text, #535353);
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  width: 44px; height: 44px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+#restart-btn:hover {
+  background: var(--text, #535353);
+  color: var(--background);
+}
+
+#restart-btn:focus-visible {
+  outline: 2px solid #0078d7;
+  outline-offset: 2px;
+}
+
+.restart-icon {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+
+#restart-btn:hover .restart-icon {
+  transform: rotate(-180deg);
+}
+
+.gameover-score,
+.gameover-best {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #aaaaaa;
+  letter-spacing: 2px;
+}
+
+/* ================================================================
+   SCORE FLASH
+   ================================================================ */
+#score-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  color: #535353;
+  pointer-events: none;
+  z-index: var(--z-overlay);
+  opacity: 0;
+}
+
+#score-flash.show {
+  animation: score-flash-anim 0.8s ease forwards;
+}
+
+@keyframes score-flash-anim {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  70%  { opacity: 1; transform: translate(-50%, -80%) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -110%) scale(0.8); }
+}
+
+/* ================================================================
+   ACHIEVEMENT TOAST
+   ================================================================ */
+#achievement-toast {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(83,83,83,0.9);
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: var(--z-toast);
+  white-space: nowrap;
+  text-align: center;
+}
+
+#achievement-toast.visible {
+  animation: toast-anim 2.5s ease forwards;
+}
+
+@keyframes toast-anim {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  15%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+}
+
+/* ================================================================
+   PARTICLES (explosion on game over)
+   ================================================================ */
+#particles-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-particle);
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 6px; height: 6px;
+  background: var(--dino-color, #535353);
+  border-radius: 1px;
+  animation: particle-fly var(--dur, 0.6s) ease-out forwards;
+  transition: background 1.5s ease;
+}
+
+@keyframes particle-fly {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--tx, 40px), var(--ty, -40px)) rotate(var(--rot, 180deg)); opacity: 0; }
+}
+
+/* ================================================================
+   COMBO DISPLAY
+   ================================================================ */
+#combo-display {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #535353;
+  min-height: 18px;
+  text-align: center;
+  letter-spacing: 2px;
+  transition: opacity 0.3s;
+}
+
+#combo-display.flash {
+  animation: combo-flash 0.5s ease;
+}
+
+@keyframes combo-flash {
+  0%   { transform: scale(1.3); color: #ff6600; }
+  100% { transform: scale(1);   color: #535353; }
+}
+
+/* ================================================================
+   SLOW MOTION
+   ================================================================ */
+.slow-motion * {
+  animation-duration: calc(var(--dur, 1s) * 2) !important;
+}
+
+/* ================================================================
+   PAUSE STATE
+   ================================================================ */
+.game-paused .ground-strip,
+.game-paused .cloud,
+.game-paused .obstacle,
+.game-paused .bird,
+.game-paused .star {
+  animation-play-state: paused !important;
+}
+
+/* ================================================================
+   RESPONSIVE SCALING
+   ================================================================ */
+@media (max-width: 920px) {
+  :root {
+    --game-width:  96vw;
+    --game-height: 200px;
+  }
+
+  #game-wrapper {
+    width: 96vw;
+    padding: 4px;
+  }
+
+  .overlay-title  { font-size: 14px; }
+  .countdown-num  { font-size: 44px; }
+  #score-display  { font-size: 11px; }
+  #menu-left button { width: 26px; height: 26px; font-size: 12px; }
+}
+
+@media (max-width: 540px) {
+  :root {
+    --game-height: 160px;
+  }
+
+  .overlay-title  { font-size: 10px; }
+  .overlay-sub    { font-size: 7px;  }
+  .countdown-num  { font-size: 36px; }
+  #score-display  { font-size: 9px; letter-spacing: 2px; gap: 6px; }
+  #stats-panel,
+  #achievements-panel { display: none !important; }
+}
+
+/* ================================================================
+   NIGHT MODE — text color overrides
+   ================================================================ */
+#game-container.night-active .overlay-title,
+#game-container.night-active .overlay-sub,
+#game-container.night-active #restart-btn,
+#game-container.night-active .gameover-score,
+#game-container.night-active .gameover-best {
+  color: #e0e0ff;
+}
+
+#game-container.night-active #restart-btn {
+  border-color: #e0e0ff;
+}
+
+#game-container.night-active #restart-btn:hover {
+  background: #e0e0ff;
+  color: #1a1a2e;
+}
+
+#game-container.night-active kbd {
+  background: #333355;
+  border-color: #5555aa;
+  color: #e0e0ff;
+}
+
+/* HUD night update (outside game-container) */
+.hud-night #score-display,
+.hud-night #menu-left button {
+  color: #444;
+}
